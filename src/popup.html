@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeetCode IntelliSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-glyph">⚡</div>
+    <div class="logo-text">
+      <div class="logo-name">IntelliSense</div>
+      <div class="logo-sub">LeetCode × Monaco</div>
+    </div>
+  </div>
+  <label class="toggle" title="Enable / Disable">
+    <input type="checkbox" id="toggle-enabled">
+    <span class="track">
+      <span class="thumb"></span>
+    </span>
+  </label>
+</div>
+
+<div id="main-content">
+
+  <div class="section">
+    <div class="section-label">Insert Mode</div>
+    <div class="radio-group">
+      <label class="radio-card" id="card-snippet">
+        <input type="radio" name="insertMode" value="snippet">
+        <div class="radio-info">
+          <div class="radio-title">Snippet <span class="badge rec">Recommended</span></div>
+          <div class="radio-desc">Inserts with tab-stops for parameters</div>
+        </div>
+        <div class="radio-check">✓</div>
+      </label>
+      <label class="radio-card" id="card-plain">
+        <input type="radio" name="insertMode" value="plain">
+        <div class="radio-info">
+          <div class="radio-title">Plain text</div>
+          <div class="radio-desc">Inserts label text only, no tab-stops</div>
+        </div>
+        <div class="radio-check">✓</div>
+      </label>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Languages</div>
+    <div class="langs">
+      <span class="lang js">JS</span>
+      <span class="lang ts">TS</span>
+      <span class="lang py">PY</span>
+      <span class="lang java">Java</span>
+      <span class="lang cpp">C++</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Keyboard Shortcuts</div>
+    <div class="shortcuts">
+      <div class="shortcut"><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span><span>Navigate suggestions</span></div>
+      <div class="shortcut"><span class="shortcut-keys"><kbd>↵ Enter</kbd></span><span>Accept suggestion</span></div>
+      <div class="shortcut"><span class="shortcut-keys"><kbd>Tab</kbd></span><span>Next snippet stop</span></div>
+      <div class="shortcut"><span class="shortcut-keys"><kbd>Esc</kbd></span><span>Dismiss popup</span></div>
+      <div class="shortcut"><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Space</kbd></span><span>Force trigger</span></div>
+    </div>
+  </div>
+
+  <div class="section tips">
+    <div class="section-label">Pro Tips</div>
+    <div class="tip">Type <code>BFS</code>, <code>DFS</code>, <code>UnionFind</code>, <code>MinHeap</code>, <code>Trie</code>, <code>Dijkstra</code>, <code>LRUCache</code> for full snippets</div>
+    <div class="tip">Type <code>Math.</code>, <code>Array.</code>, <code>Object.</code> to browse static methods</div>
+    <div class="tip">Suggestions include your own variable names typed in the editor</div>
+  </div>
+
+  <div class="section debug-section">
+    <div class="section-label">Debug</div>
+    <button id="btn-debug" class="debug-btn">Check Monaco Status</button>
+    <div id="debug-output" class="debug-output"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div id="status" class="status">Settings saved ✓</div>
+  <div class="version">v4.1.0</div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

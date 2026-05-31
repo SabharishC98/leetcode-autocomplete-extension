@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LeetCode IntelliSense — Autocomplete Unit Tests</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 24px; }
+  h1 { color: #58a6ff; margin-bottom: 4px; }
+  p.sub { color: #8b949e; margin-top: 0; margin-bottom: 24px; }
+  .suite { background: #161b22; border: 1px solid #30363d; border-radius: 8px; margin-bottom: 16px; padding: 16px 20px; }
+  .suite h2 { margin: 0 0 12px 0; font-size: 14px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
+  .test { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-bottom: 1px solid #21262d; }
+  .test:last-child { border-bottom: none; }
+  .badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 12px; white-space: nowrap; margin-top: 1px; }
+  .pass { background: #1a4731; color: #3fb950; }
+  .fail { background: #4d1414; color: #f85149; }
+  .test-name { font-size: 14px; font-weight: 600; }
+  .test-detail { font-size: 12px; color: #8b949e; margin-top: 2px; }
+  .results-bar { height: 8px; border-radius: 4px; background: #21262d; margin-bottom: 16px; overflow: hidden; }
+  .results-bar-fill { height: 100%; background: #3fb950; transition: width 0.4s; }
+  #summary { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<h1>⚡ LeetCode IntelliSense — Autocomplete Tests</h1>
+<p class="sub">Verifies completion provider logic, trigger characters, word filtering & suggestion output.</p>
+
+<div id="summary">Running...</div>
+<div class="results-bar"><div class="results-bar-fill" id="bar" style="width:0%"></div></div>
+<div id="output"></div>
+
+<script>
+// ─── Inline the COMPLETIONS and LANG_MAP from injector.js (core logic) ──────
+// We paste only the JS/Python sections here for brevity of testing.
+
+const COMPLETIONS_JS_KEYWORDS = [
+  "var","let","const","function","return","if","else","for","while","do",
+  "switch","case","break","continue","new","typeof","instanceof","in","of",
+  "class","extends","super","this","import","export","default","async","await",
+  "try","catch","finally","throw","null","undefined","true","false","NaN","Infinity",
+  "console","Object","Array","Map","Set","Promise","Symbol","Proxy","Reflect"
+];
+
+const COMPLETIONS_JS_ITEMS = [
+  {l:"push",    d:"arr → number", s:"push($1)",  doc:"Appends element(s)."},
+  {l:"pop",     d:"arr → any",    s:"pop()",     doc:"Removes last element."},
+  {l:"filter",  d:"arr → Array",  s:"filter(${1:x} => ${2:x > 0})", doc:"Filters elements."},
+  {l:"fill",    d:"arr → Array",  s:"fill(${1:value})", doc:"Fills array."},
+  {l:"find",    d:"arr → any",    s:"find(${1:x} => ${2:x > 0})", doc:"Finds element."},
+  {l:"findIndex",d:"arr → number",s:"findIndex(${1:x} => ${2:x > 0})", doc:"Finds index."},
+  {l:"map",     d:"arr → Array",  s:"map(${1:x} => ${2:x})", doc:"Maps elements."},
+  {l:"Math.max",d:"→ number",     s:"Math.max(${1:...nums})", doc:"Largest number."},
+  {l:"Math.min",d:"→ number",     s:"Math.min(${1:...nums})", doc:"Smallest number."},
+  {l:"Math.floor",d:"→ number",   s:"Math.floor($1)", doc:"Floor."},
+  {l:"BinarySearch",d:"snippet",  s:"let lo = 0, hi = ...", doc:"Binary search O(log n)"},
+  {l:"BFS",     d:"snippet",      s:"const queue = ...", doc:"BFS on binary tree."},
+  {l:"DFS",     d:"snippet",      s:"const dfs = ...",   doc:"DFS on binary tree."},
+];
+
+// ─── Simulated provideCompletionItems (mirrors the real logic) ───────────────
+function provideCompletionItems(word, enabled = true, insertMode = "snippet") {
+  if (!enabled) return [];
+
+  // BUG FIX 2: Empty word at column 1 = bail; empty word elsewhere (dot) = show all
+  if (!word && true /* simulate column > 1 */) { /* show all, word is empty = dot triggered */ }
+  // For test: if word is null/undefined and it's "column 1", return []
+  if (word === null) return [];  // simulates column <= 1
+
+  const wordLower = word.toLowerCase();
+
+  const suggestions = [];
+
+  // Items
+  for (const item of COMPLETIONS_JS_ITEMS) {
+    if (!item.l.toLowerCase().startsWith(wordLower)) continue;
+    suggestions.push({
+      label: item.l,
+      kind: item.d === "snippet" ? "Snippet" : "Method",
+      insertText: insertMode === "snippet" ? item.s : item.l,
+    });
+  }
+
+  // Keywords
+  for (const kw of COMPLETIONS_JS_KEYWORDS) {
+    if (!kw.toLowerCase().startsWith(wordLower)) continue;
+    suggestions.push({ label: kw, kind: "Keyword", insertText: kw });
+  }
+
+  return suggestions;
+}
+
+// ─── Test Runner ─────────────────────────────────────────────────────────────
+const tests = [];
+let passed = 0, failed = 0;
+
+function expect(name, actual, condFn, detail = "") {
+  const ok = condFn(actual);
+  tests.push({ name, ok, detail: detail || `Got: ${JSON.stringify(actual)}` });
+  if (ok) passed++; else failed++;
+}
+
+// ── Suite 1: Trigger on letter input ─────────────────────────────────────────
+{
+  const res = provideCompletionItems("ma");
+  expect("Typing 'ma' returns Math.* suggestions",
+    res.map(s => s.label),
+    labels => labels.some(l => l.startsWith("Math.")),
+    `Suggestions: ${res.map(s=>s.label).join(", ")}`
+  );
+  expect("Typing 'ma' returns 'map' suggestion",
+    res.map(s => s.label),
+    labels => labels.includes("map"),
+    `Suggestions: ${res.map(s=>s.label).join(", ")}`
+  );
+}
+
+// ── Suite 2: Typing 'fil' ─────────────────────────────────────────────────────
+{
+  const res = provideCompletionItems("fil");
+  expect("Typing 'fil' returns 'filter'",
+    res.map(s => s.label),
+    labels => labels.includes("filter"),
+    `Suggestions: ${res.map(s=>s.label).join(", ")}`
+  );
+  expect("Typing 'fil' returns 'fill'",
+    res.map(s => s.label),
+    labels => labels.includes("fill"),
+    `Suggestions: ${res.map(s=>s.label).join(", ")}`
+  );
+}
+
+// ── Suite 3: Uppercase snippet triggers (BFS, DFS) ───────────────────────────
+{
+  const res = provideCompletionItems("BFS");
+  expect("Typing 'BFS' returns BFS snippet",
+    res.map(s => s.label),
+    labels => labels.includes("BFS"),
+    `Suggestions: ${res.map(s=>s.label).join(", ")}`
+  );
+
+  const res2 = provideCompletionItems("Bi");
+  expect("Typing 'Bi' returns BinarySearch snippet",
+    res2.map(s => s.label),
+    labels => labels.includes("BinarySearch"),
+    `Suggestions: ${res2.map(s=>s.label).join(", ")}`
+  );
+}
+
+// ── Suite 4: Dot-triggered (empty word) ──────────────────────────────────────
+{
+  const res = provideCompletionItems(""); // empty = dot-triggered
+  expect("Empty word (dot-triggered) returns suggestions",
+    res.length,
+    n => n > 0,
+    `Got ${res.length} suggestions`
+  );
+}
+
+// ── Suite 5: Column 1 empty word = no suggestions ───────────────────────────
+{
+  const res = provideCompletionItems(null); // null = column <=1 simulation
+  expect("Empty word at column 1 returns no suggestions",
+    res.length,
+    n => n === 0,
+    `Got ${res.length} suggestions`
+  );
+}
+
+// ── Suite 6: Disabled extension = no suggestions ─────────────────────────────
+{
+  const res = provideCompletionItems("map", false);
+  expect("Disabled extension returns no suggestions",
+    res.length,
+    n => n === 0,
+    `Got ${res.length} suggestions`
+  );
+}
+
+// ── Suite 7: Keyword filtering ────────────────────────────────────────────────
+{
+  const res = provideCompletionItems("con");
+  expect("Typing 'con' returns 'const' keyword",
+    res.map(s => s.label),
+    labels => labels.includes("const"),
+    `Keywords: ${res.filter(s=>s.kind==="Keyword").map(s=>s.label).join(", ")}`
+  );
+  expect("Typing 'con' returns 'console' keyword",
+    res.map(s => s.label),
+    labels => labels.includes("console"),
+    `Keywords: ${res.filter(s=>s.kind==="Keyword").map(s=>s.label).join(", ")}`
+  );
+}
+
+// ── Suite 8: Insert mode = plain (no snippet) ─────────────────────────────────
+{
+  const res = provideCompletionItems("fil", true, "plain");
+  const filterSuggestion = res.find(s => s.label === "filter");
+  expect("Plain mode: filter insertText is 'filter' (not snippet)",
+    filterSuggestion?.insertText,
+    t => t === "filter",
+    `insertText: ${filterSuggestion?.insertText}`
+  );
+}
+
+// ── Suite 9: Snippet mode has $1 placeholders ────────────────────────────────
+{
+  const res = provideCompletionItems("pu", true, "snippet");
+  const pushSuggestion = res.find(s => s.label === "push");
+  expect("Snippet mode: push insertText contains '$1'",
+    pushSuggestion?.insertText,
+    t => t?.includes("$1"),
+    `insertText: ${pushSuggestion?.insertText}`
+  );
+}
+
+// ── Suite 10: Case-insensitive match ─────────────────────────────────────────
+{
+  const res = provideCompletionItems("MATH");
+  expect("Uppercase 'MATH' matches 'Math.*' items (case-insensitive)",
+    res.map(s => s.label),
+    labels => labels.some(l => l.startsWith("Math.")),
+    `Suggestions: ${res.map(s=>s.label).join(", ")}`
+  );
+}
+
+// ── Render results ────────────────────────────────────────────────────────────
+const total = passed + failed;
+const pct = Math.round((passed / total) * 100);
+
+document.getElementById("summary").textContent =
+  `${passed}/${total} tests passed (${pct}%)`;
+document.getElementById("summary").style.color = pct === 100 ? "#3fb950" : pct >= 80 ? "#e3b341" : "#f85149";
+document.getElementById("bar").style.width = pct + "%";
+document.getElementById("bar").style.background = pct === 100 ? "#3fb950" : pct >= 80 ? "#e3b341" : "#f85149";
+
+// Group tests into suites
+const suiteNames = [
+  "Typing letters triggers suggestions",
+  "Method prefix filtering",
+  "Uppercase snippet triggers",
+  "Dot-triggered (empty word) completions",
+  "Column-1 empty guard",
+  "Disabled extension",
+  "Keyword filtering",
+  "Plain insert mode",
+  "Snippet insert mode",
+  "Case-insensitive matching"
+];
+
+const output = document.getElementById("output");
+let idx = 0;
+const groups = [
+  [0,1], [2,3], [4,5], [6], [7], [8], [9,10], [11], [12], [13]
+];
+
+groups.forEach((group, gi) => {
+  const suite = document.createElement("div");
+  suite.className = "suite";
+  suite.innerHTML = `<h2>${suiteNames[gi]}</h2>`;
+  group.forEach(ti => {
+    const t = tests[ti];
+    if (!t) return;
+    const div = document.createElement("div");
+    div.className = "test";
+    div.innerHTML = `
+      <span class="badge ${t.ok ? 'pass' : 'fail'}">${t.ok ? 'PASS' : 'FAIL'}</span>
+      <div>
+        <div class="test-name">${t.name}</div>
+        <div class="test-detail">${t.detail}</div>
+      </div>`;
+    suite.appendChild(div);
+  });
+  output.appendChild(suite);
+});
+</script>
+</body>
+</html>
