@@ -1,120 +1,160 @@
-# LeetCode IntelliSense v4.1
+# ⚡ LeetCode IntelliSense
 
-Real Monaco-native autocomplete for LeetCode. Works with JS, TypeScript, Python, Java, and C++.
+> Smart autocomplete for LeetCode's code editor — method suggestions, algorithm snippet templates, and keyword completions for JavaScript, Python, Java, and C++.
 
----
-
-## What it provides
-
-- **Method completions**: `Array`, `Map`, `Set`, `String`, `Math`, `Object`, `heapq`, `collections`, `ArrayList`, `HashMap`, `vector`, `unordered_map`, and many more — with full signatures and docs.
-- **Algorithm snippets**: Type `BFS`, `DFS`, `UnionFind`, `MinHeap`, `Trie`, `LRUCache`, `Dijkstra`, `Backtrack`, `SlidingWindow`, etc. to insert full implementations.
-- **Keyword completions**: Language keywords for all 5 languages.
-- **In-file variable names**: Any identifier you've already typed in the editor is suggested.
 
 ---
 
-## Installation (Load Unpacked — for personal use / testing)
+## 🎯 Why This Exists
 
-1. Download or clone this folder.
-2. Open Chrome and go to `chrome://extensions/`.
-3. Enable **Developer mode** (toggle in top-right).
-4. Click **Load unpacked**.
-5. Select the `leetcode-intellisense` folder (the one containing `manifest.json`).
-6. Navigate to any LeetCode problem page.
-7. Start typing in the editor — suggestions appear automatically.
-
-> If suggestions don't appear on first load, click the extension icon and press **Check Monaco Status**. If it shows "LCI registered: ✓ active", everything is working. If it shows "pending", refresh the LeetCode page.
+LeetCode's editor doesn't suggest method names as you type. No `.filter()`, no `.hasOwnProperty()`, no `heapq.heappush()` — just you and your memory. After retyping the same methods hundreds of times (and making dumb spelling mistakes at 2am), I built this.
 
 ---
 
-## How to use
+## ✨ Features
 
-| Action | Result |
-|---|---|
-| Type any prefix (e.g. `Ma`) | Shows all matching methods and snippets |
-| Type `BFS`, `DFS`, `Trie`... | Inserts full algorithm implementation |
-| Press `Tab` after inserting a snippet | Jumps to next parameter placeholder |
-| `Ctrl + Space` | Force-opens suggestion dropdown |
-| Toggle in popup | Enable / disable without reloading |
-
----
-
-## Publishing to Chrome Web Store
-
-### Step 1 — Prepare assets
-
-You need:
-- **Extension zip**: zip the entire `leetcode-intellisense/` folder contents (not the folder itself — zip `manifest.json`, `src/`, `icons/` directly).
-- **Screenshots**: At least 1 screenshot of the extension in action (1280×800 or 640×400 px).
-- **Promo tile**: 440×280 px PNG (optional but recommended).
-
-To create the zip on Windows:
-  Open the `leetcode-intellisense` folder → Select All (Ctrl+A) → Right-click → Send to → Compressed folder.
-
-On Mac/Linux:
-  `cd leetcode-intellisense && zip -r ../lci-v4.1.zip .`
-
-### Step 2 — Create a developer account
-
-1. Go to https://chrome.google.com/webstore/devconsole
-2. Sign in with a Google account.
-3. Pay the one-time $5 registration fee.
-
-### Step 3 — Submit the extension
-
-1. Click **New Item** in the Developer Dashboard.
-2. Upload your zip file.
-3. Fill in the store listing:
-   - **Name**: LeetCode IntelliSense
-   - **Short description** (132 chars max): Real Monaco autocomplete for LeetCode — methods, snippets, and keywords for JS, Python, Java, C++.
-   - **Detailed description**: Copy from this README or write your own.
-   - **Category**: Developer Tools
-   - **Screenshots**: Upload at least one.
-4. Under **Privacy**, explain that the extension:
-   - Only runs on `leetcode.com`
-   - Uses `storage` permission only to save your settings (enabled/mode)
-   - Does not collect or transmit any user data
-5. Click **Submit for Review**.
-
-Review typically takes 1–3 business days.
-
-### Step 4 — Justification for permissions (required by Google)
-
-When submitting, Google requires written justification for each permission:
-
-| Permission | Justification |
-|---|---|
-| `storage` | Saves user preferences (enabled toggle, insert mode) using `chrome.storage.sync` |
-| `scripting` | Required to run the debug check in the popup (reads Monaco status from the page) |
-| `activeTab` | Required by `scripting` — limits script injection to the currently active tab |
-| `host_permissions: leetcode.com/*` | Extension only operates on LeetCode pages |
+- 🔤 **Method completions** — Array, String, Map, Set, Math, JSON, and more
+- 🧩 **Algorithm snippet templates** — BinarySearch, DFS, BFS, TwoPointers, SlidingWindow, Backtrack, DPTable
+- 🔑 **Keyword completions** — all language keywords suggested as you type
+- 📝 **In-file word completions** — variables and function names you've already typed
+- 🌐 **Multi-language** — JavaScript, TypeScript, Python, Java, C++
+- 📖 **Inline docs** — each suggestion shows return type and a description
+- ⚙️ **Snippet mode** — insert with tab-stop placeholders or plain label
+- 🔀 **SPA-aware** — re-registers on every problem navigation
 
 ---
 
-## Project structure
+## 🚀 Installation (Developer Mode)
+
+1. Clone or download this repo
+   ```bash
+   git clone https://github.com/SabharishC98/leetcode-autocomplete-extension.git
+   ```
+
+2. Open Chrome and go to `chrome://extensions`
+
+3. Enable **Developer mode** (top right toggle)
+
+4. Click **Load unpacked** and select the repo folder
+
+5. Navigate to any LeetCode problem and start typing!
+
+---
+
+## 🗂️ Project Structure
 
 ```
-leetcode-intellisense/
-├── manifest.json          — Extension manifest (MV3)
-├── src/
-│   ├── background.js      — Service worker: settings persistence
-│   ├── bridge.js          — Isolated world: pushes settings to MAIN world
-│   ├── injector.js        — MAIN world: Monaco discovery + provider registration
-│   ├── popup.html         — Extension popup UI
-│   ├── popup.css          — Popup styles
-│   └── popup.js           — Popup logic
-└── icons/
-    ├── icon16.png
-    ├── icon48.png
-    └── icon128.png
+leetcode-autocomplete-extension/
+├── manifest.json          # Chrome extension manifest (v3)
+├── icons/
+│   ├── icon16.png
+│   ├── icon48.png
+│   └── icon128.png
+└── src/
+    ├── content.js         # MAIN world — registers Monaco CompletionItemProvider
+    ├── bridge.js          # ISOLATED world — syncs settings via postMessage
+    ├── background.js      # Service worker — handles storage defaults
+    ├── popup.html         # Extension popup UI
+    ├── popup.js           # Popup logic
+    ├── popup.css          # Popup styles
+    └── autocomplete.css   # Floating suggestion popup styles
 ```
 
 ---
 
-## Bugs fixed in v4.1
+## 🧠 How It Works
 
-1. **`window.__lci_registered__` never set** — Debug panel showed "⚡ pending" even when Monaco was fully registered. Fixed by setting the flag inside `registerWithMonaco()`.
+LeetCode uses Monaco Editor (the same engine that powers VS Code), but loads it through a **private webpack bundle** — meaning `window.monaco` is not globally accessible and standard DOM injection approaches don't work.
 
-2. **Double registration** — `tryEditorDOMExtraction()` internally called `tryDirectMonaco()` which could both race before the `registered` flag propagated. Fixed with a `registering` mutex.
+### The correct approach
 
-3. **Mutex not released on error** — If `registerWithMonaco()` threw an error mid-way, `registering` would never reset to `false`, permanently blocking future retries. Fixed with a `try/finally` block.
+```
+content.js (MAIN world)
+  └── Polls for window.monaco (set by LeetCode's bundle)
+       └── Calls monaco.languages.registerCompletionItemProvider()
+            └── Monaco's native suggestion engine triggers on every keystroke
+```
+
+This hooks directly into Monaco's internal completion system — no DOM hacks, no fake popups, no fighting with `keyup` events. It works exactly like VS Code IntelliSense.
+
+### Why other approaches fail
+
+| Approach | Why it fails |
+|---|---|
+| `window.monaco.editor.getEditors()` | Returns `[]` — LeetCode doesn't register editors globally |
+| Listening to `.inputarea` keyup | Monaco swallows events before they bubble |
+| CSS cursor selector hacks | Selectors break on every LeetCode UI deploy |
+| AMD `require(['vs/editor/editor.main'])` | Scoped inside LeetCode's private bundle |
+
+---
+
+## ⚙️ Settings
+
+Click the extension icon to access:
+
+| Setting | Options |
+|---|---|
+| **Enable / Disable** | Toggle autocomplete on or off |
+| **Insert Mode** | `Snippet` (with tab-stop placeholders) or `Plain` (label only) |
+
+---
+
+## 📦 Supported Completions
+
+### JavaScript / TypeScript
+`push` `pop` `shift` `unshift` `splice` `slice` `map` `filter` `reduce` `forEach` `find` `findIndex` `sort` `reverse` `flat` `flatMap` `includes` `indexOf` `some` `every` `Array.from` `Array.isArray` `set` `get` `has` `delete` `add` `split` `trim` `replace` `replaceAll` `startsWith` `endsWith` `padStart` `padEnd` `Math.max` `Math.min` `Math.floor` `Math.ceil` `Math.abs` `Math.sqrt` `parseInt` `JSON.parse` `JSON.stringify` + snippets
+
+### Python
+`append` `extend` `insert` `remove` `pop` `sort` `sorted` `reverse` `get` `items` `keys` `values` `split` `join` `strip` `replace` `lower` `upper` `startswith` `endswith` `len` `range` `enumerate` `zip` `map` `filter` `sum` `max` `min` `any` `all` `chr` `ord` `heappush` `heappop` `heapify` `Counter` `defaultdict` `deque` + snippets
+
+### Java
+`add` `remove` `get` `set` `size` `isEmpty` `contains` `put` `getOrDefault` `containsKey` `offer` `poll` `peek` `push` `pop` `Arrays.sort` `Arrays.fill` `Collections.sort` `charAt` `substring` `toCharArray` `Integer.parseInt` `Integer.MAX_VALUE` `Math.max` `Math.min` + snippets
+
+### C++
+`push_back` `pop_back` `front` `back` `size` `empty` `clear` `find` `count` `insert` `erase` `push` `top` `sort` `reverse` `lower_bound` `upper_bound` `binary_search` `max` `min` `abs` `swap` `accumulate` `to_string` `stoi` `INT_MAX` `INT_MIN` `make_pair` + snippets
+
+---
+
+## ⚠️ Known Limitations
+
+- LeetCode ships silent UI updates that can break Monaco access temporarily — the extension polls and self-heals
+- Works on problem pages (`leetcode.com/problems/...`) only
+- Requires Chrome 88+ (Manifest V3 + `world: MAIN` support)
+
+---
+
+## 🛠️ Built With
+
+- Chrome Extensions Manifest V3
+- Monaco Editor `CompletionItemProvider` API
+- Vanilla JS (zero dependencies, zero build step)
+
+---
+
+## 📖 What I Learned Building This
+
+This project taught me more about browser internals than I expected:
+
+- How Chrome's **MAIN vs ISOLATED** content script worlds work and why they matter
+- Why **CSP headers** silently kill injected scripts
+- How Monaco's **CompletionItemProvider** API works under the hood
+- Why **"it worked before"** means nothing in a Next.js SPA that ships silent deploys
+- The difference between AMD module scoping and global window scope
+
+
+
+---
+
+## 📄 License
+
+MIT — use it, fork it, improve it.
+
+---
+
+## 🤝 Contributing
+
+PRs welcome! Especially for:
+- More method completions per language
+- TypeScript-specific completions
+- Rust / Go support
+- Better snippet templates
